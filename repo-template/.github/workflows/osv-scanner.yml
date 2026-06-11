@@ -1,0 +1,24 @@
+name: OSV-Scanner
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    - cron: "0 8 * * 1"  # Mondays 08:00 UTC
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+jobs:
+  scan:
+    # NOTE: pin to a SHA in production. Using @main here for template freshness.
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@main
+    with:
+      scan-args: |-
+        --recursive
+        --skip-git
+        ./

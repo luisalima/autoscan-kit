@@ -1,0 +1,11 @@
+# Optional: for teams using the `pre-commit` framework (pre-commit.com).
+# The git-template hook in this repo already covers solo workflows.
+repos:
+  - repo: local
+    hooks:
+      - id: osv-scanner
+        name: osv-scanner (lockfiles)
+        entry: bash -c 'for f; do osv-scanner scan -L "$f" || exit 1; done' --
+        language: system
+        pass_filenames: true
+        files: '(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|Gemfile\.lock|Cargo\.lock|go\.sum|Pipfile\.lock|poetry\.lock|uv\.lock|requirements.*\.txt|composer\.lock|Podfile\.lock|gradle\.lockfile|pom\.xml)$'

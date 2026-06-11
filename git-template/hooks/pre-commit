@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Scan staged lockfiles for known vulnerabilities using osv-scanner.
+#
+# Behavior:
+#   - Skips silently if no lockfile is staged.
+#   - Skips with a warning if osv-scanner is not installed.
+#   - Blocks the commit if vulnerabilities are found.
+#
+# Bypass:
+#   SKIP_OSV=1 git commit ...        # skip just this hook
+#   git commit --no-verify ...       # skip all hooks
+
+set -euo pipefail
+
+[[ "${SKIP_OSV:-0}" == "1" ]] && exit 0
+
+if ! command -v osv-scanner >/dev/null 2>&1; then
+  echo "pre-commit (osv): osv-scanner not installed — skipping." >&2
+  echo "  install: brew install osv-scanner" >&2
+  exit 0
+fi
+
+# Lockfile patterns osv-scanner recognizes.
+patterns='(^|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|Gemfile\.lock|Cargo\.lock|go\.sum|Pipfile\.lock|poetry\.lock|uv\.lock|requirements.*\.txt|composer\.lock|Podfile\.lock|gradle\.lockfile|pom\.xml)$'
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR | grep -E "$patterns" || true)
+[[ -z "$staged" ]] && exit 0
+
+echo "pre-commit (osv): scanning staged lockfiles..."
+fail=0
+while IFS= read -r f; do
+  echo "  -> $f"
+  osv-scanner scan -L "$f" || fail=1
+done <<< "$staged"
+
+if [[ $fail -ne 0 ]]; then
+  cat >&2 <<'EOF'
+
+pre-commit (osv): vulnerabilities found in staged lockfiles.
+  - fix or bump versions, then re-commit
+  - or bypass once: SKIP_OSV=1 git commit ...
+EOF
+  exit 1
+fi
