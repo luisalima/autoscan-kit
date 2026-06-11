@@ -1,5 +1,6 @@
 ---
-status: todo
+status: done
+closed: 2026-06-11
 type: task
 deliverable: D1
 created: 2026-06-11
@@ -16,6 +17,9 @@ The repo has zero commits — everything is staged on `main` but nothing exists 
 
 ## Output
 Initial commit(s) on `main`.
+
+## Verification
+- Initial commit exists on `main`: `6693581 Initial autoscan kit`.
 
 ## Dependencies
 None hard; ideally the D1 bug-fix tasks land first or immediately after.

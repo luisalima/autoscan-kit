@@ -2,7 +2,7 @@
 
 ## D1 — Release blockers
 
-- [ ] [Commit the initial history](commit-initial-history.md) — `todo`
+- [x] [Commit the initial history](commit-initial-history.md) — `done`
 - [x] [Fix multi-lockfile batching bug in .pre-commit-config.yaml](fix-precommit-config-batching.md) — `done` → repo-template/.pre-commit-config.yaml
 - [x] [Make the publish/rebuild flow re-runnable](fix-publish-rebuild-flow.md) — `done` → scripts/publish.sh
 - [x] [Rename repo to autoscan-kit](rename-repo-to-autoscan-kit.md) — `done`
