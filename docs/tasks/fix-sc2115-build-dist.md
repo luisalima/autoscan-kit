@@ -1,5 +1,7 @@
 ---
-status: todo
+status: done
+started: 2026-06-12
+closed: 2026-06-12
 type: task
 deliverable: D2
 created: 2026-06-11
@@ -14,8 +16,15 @@ created: 2026-06-11
 - Change to `rm -rf "${DIST:?}/$owner"`.
 - Re-run shellcheck across `scripts/*.sh` and the git hook to confirm a clean pass.
 
+## Resolution
+Closed by audit on 2026-06-12. D1 removed the destructive owner-root delete entirely: `scripts/build-dist.sh` now creates `dist/<owner>/autoscan-kit` and `dist/<owner>/repo-template`, then refreshes each with `rsync -a --delete --exclude '.git'`.
+
+Evidence:
+- `scripts/build-dist.sh` contains no `rm -rf`.
+- `shellcheck scripts/*.sh git-template/hooks/pre-commit tests/run.sh` passed on 2026-06-12.
+
 ## Output
-Fixed `scripts/build-dist.sh`, shellcheck clean.
+No new tracked artifact; `scripts/build-dist.sh` was already rewritten by [[fix-publish-rebuild-flow]].
 
 ## Dependencies
 None. Coordinate with [[fix-publish-rebuild-flow]] if that task replaces the `rm -rf` entirely.

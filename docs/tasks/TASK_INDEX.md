@@ -9,8 +9,8 @@
 
 ## D2 — Hardening
 
-- [ ] [Guard the rm -rf in build-dist.sh (shellcheck SC2115)](fix-sc2115-build-dist.md) — `todo`
-- [ ] [Rebuild the stale dist/ trees](rebuild-stale-dist.md) — `todo`
+- [x] [Guard the rm -rf in build-dist.sh (shellcheck SC2115)](fix-sc2115-build-dist.md) — `done`
+- [x] [Rebuild the stale dist/ trees](rebuild-stale-dist.md) — `done`
 - [ ] [Make the pre-commit hook scan staged content, not the working tree](hook-scan-staged-lockfiles.md) — `todo`
 - [x] [Verify osv-scanner v2 CLI compatibility](verify-osv-scanner-v2-compat.md) — `done` → git-template/hooks/pre-commit
 

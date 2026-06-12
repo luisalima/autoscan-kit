@@ -1,5 +1,7 @@
 ---
-status: todo
+status: done
+started: 2026-06-12
+closed: 2026-06-12
 type: task
 deliverable: D2
 created: 2026-06-11
@@ -14,6 +16,17 @@ created: 2026-06-11
 - Re-run `./scripts/build-dist.sh liwala luisalima` after the source fixes land.
 - Remove the leftover `dist/*/scanning-vulns/` trees from before the rename.
 - Spot-check that `dist/*/autoscan-kit/scripts/configure-org.sh` is present and the README placeholder rewrite still works.
+
+## Resolution
+Closed on 2026-06-12.
+
+Evidence:
+- `./scripts/build-dist.sh liwala luisalima` rebuilt `dist/liwala/autoscan-kit`, `dist/liwala/repo-template`, `dist/luisalima/autoscan-kit`, and `dist/luisalima/repo-template`.
+- Removed `dist/liwala/scanning-vulns` and `dist/luisalima/scanning-vulns`.
+- Verified `dist/liwala/autoscan-kit/scripts/configure-org.sh` and `dist/luisalima/autoscan-kit/scripts/configure-org.sh` exist.
+- Verified README rewrites contain `liwala/repo-template` and `luisalima/repo-template`, with no remaining `<you>/repo-template` matches in the generated owner READMEs.
+- `tests/run.sh` passed on 2026-06-12.
+- `shellcheck scripts/*.sh git-template/hooks/pre-commit tests/run.sh` passed on 2026-06-12.
 
 ## Output
 Fresh `dist/` trees (gitignored — no tracked artifact).
