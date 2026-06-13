@@ -11,7 +11,7 @@
 
 - [x] [T6. Guard the rm -rf in build-dist.sh (shellcheck SC2115)](t6-fix-sc2115-build-dist.md) — `done`
 - [x] [T7. Rebuild the stale dist/ trees](t7-rebuild-stale-dist.md) — `done`
-- [ ] [T8. Make the pre-commit hook scan staged content, not the working tree](t8-hook-scan-staged-lockfiles.md) — `todo`
+- [x] [T8. Make the pre-commit hook scan staged content, not the working tree](t8-hook-scan-staged-lockfiles.md) — `done` → git-template/hooks/pre-commit
 - [x] [T9. Verify osv-scanner v2 CLI compatibility](t9-verify-osv-scanner-v2-compat.md) — `done` → git-template/hooks/pre-commit
 
 ## Open questions

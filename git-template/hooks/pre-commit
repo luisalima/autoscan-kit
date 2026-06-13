@@ -27,10 +27,18 @@ staged=$(git diff --cached --name-only --diff-filter=ACMR | grep -E "$patterns" 
 [[ -z "$staged" ]] && exit 0
 
 echo "pre-commit (osv): scanning staged lockfiles..."
+# Scan the staged blob, not the working-tree file — they differ on partial
+# stages or edits made after `git add`. Copy under the original relative path
+# so osv-scanner still detects the lockfile type from the filename.
+tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/osv-precommit.XXXXXX")"
+trap 'rm -rf "$tmpdir"' EXIT
 fail=0
 while IFS= read -r f; do
   echo "  -> $f"
-  osv-scanner scan -L "$f" || fail=1
+  staged_copy="$tmpdir/$f"
+  mkdir -p "$(dirname "$staged_copy")"
+  git show ":$f" >"$staged_copy"
+  osv-scanner scan -L "$staged_copy" || fail=1
 done <<< "$staged"
 
 if [[ $fail -ne 0 ]]; then
