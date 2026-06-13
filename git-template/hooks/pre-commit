@@ -5,6 +5,9 @@
 #   - Skips silently if no lockfile is staged.
 #   - Skips with a warning if osv-scanner is not installed.
 #   - Blocks the commit if vulnerabilities are found.
+#   - Warns (never blocks) when a manifest is staged without its lockfile,
+#     or when staged manifests/Dockerfiles use floating versions
+#     ("latest", "*", FROM image:latest).
 #
 # Bypass:
 #   SKIP_OSV=1 git commit ...        # skip just this hook
@@ -13,6 +16,57 @@
 set -euo pipefail
 
 [[ "${SKIP_OSV:-0}" == "1" ]] && exit 0
+
+staged_all=$(git diff --cached --name-only --diff-filter=ACMR)
+[[ -z "$staged_all" ]] && exit 0
+
+warn() { printf 'pre-commit (osv): WARNING: %s\n' "$*" >&2; }
+
+# --- Manifest sanity checks (warn-only, never block) ---
+# A manifest without a lockfile gets zero scan coverage here and in CI, and
+# floating specifiers make resolution unreviewable even when a lockfile
+# exists. Checks read staged content, consistent with the scan below.
+while IFS= read -r f; do
+  base="$(basename "$f")"
+  dir="$(dirname "$f")"
+
+  locks=""
+  case "$base" in
+    package.json)   locks="package-lock.json yarn.lock pnpm-lock.yaml" ;;
+    pyproject.toml) locks="poetry.lock uv.lock requirements.txt" ;;
+    Cargo.toml)     locks="Cargo.lock" ;;
+    Gemfile)        locks="Gemfile.lock" ;;
+    go.mod)         locks="go.sum" ;;
+    composer.json)  locks="composer.lock" ;;
+  esac
+  if [[ -n "$locks" ]]; then
+    found=0
+    for lock in $locks; do
+      p="$lock"
+      [[ "$dir" != "." ]] && p="$dir/$lock"
+      if git cat-file -e ":$p" 2>/dev/null; then
+        found=1
+        break
+      fi
+    done
+    if [[ $found -eq 0 ]]; then
+      warn "$f staged without a lockfile ($locks) — nothing to scan; commit a lockfile to get vulnerability coverage"
+    fi
+  fi
+
+  case "$base" in
+    package.json|composer.json)
+      if git show ":$f" | grep -qE '":[[:space:]]*"(latest|\*)"'; then
+        warn "$f has a floating version specifier (\"latest\" or \"*\") — pin a reviewable range"
+      fi
+      ;;
+    Dockerfile|Dockerfile.*)
+      if git show ":$f" | grep -qiE '^[[:space:]]*FROM[[:space:]]+[^[:space:]]+:latest([[:space:]]|$)'; then
+        warn "$f uses a :latest base image — pin a version tag or digest"
+      fi
+      ;;
+  esac
+done <<< "$staged_all"
 
 if ! command -v osv-scanner >/dev/null 2>&1; then
   echo "pre-commit (osv): osv-scanner not installed — skipping." >&2
@@ -23,7 +77,7 @@ fi
 # Lockfile patterns osv-scanner recognizes.
 patterns='(^|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|Gemfile\.lock|Cargo\.lock|go\.sum|Pipfile\.lock|poetry\.lock|uv\.lock|requirements.*\.txt|composer\.lock|Podfile\.lock|gradle\.lockfile|pom\.xml)$'
 
-staged=$(git diff --cached --name-only --diff-filter=ACMR | grep -E "$patterns" || true)
+staged=$(grep -E "$patterns" <<< "$staged_all" || true)
 [[ -z "$staged" ]] && exit 0
 
 echo "pre-commit (osv): scanning staged lockfiles..."

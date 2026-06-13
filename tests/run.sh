@@ -131,6 +131,66 @@ SH
   assert_not_contains "$log" "WORKTREE-ONLY-CONTENT"
 }
 
+test_hook_warns_on_manifest_without_lockfile() {
+  local work="$TMP_ROOT/manifest-no-lockfile"
+  local repo="$work/repo"
+  local err="$work/err.log"
+  mkdir -p "$repo"
+
+  git init -q -b main "$repo"
+  printf '{"dependencies": {"left-pad": "1.3.0"}}\n' >"$repo/package.json"
+  git -C "$repo" add package.json
+
+  (cd "$repo" && "$ROOT/git-template/hooks/pre-commit" >/dev/null 2>"$err")
+
+  assert_contains "$err" "package.json"
+  assert_contains "$err" "lockfile"
+}
+
+test_hook_quiet_when_manifest_has_lockfile() {
+  local work="$TMP_ROOT/manifest-with-lockfile"
+  local bin_dir="$work/bin"
+  local log="$work/osv.log"
+  local repo="$work/repo"
+  local err="$work/err.log"
+  mkdir -p "$repo"
+  write_fake_osv_scanner "$bin_dir" "$log"
+
+  git init -q -b main "$repo"
+  printf '{"dependencies": {"left-pad": "1.3.0"}}\n' >"$repo/package.json"
+  printf '{}\n' >"$repo/package-lock.json"
+  git -C "$repo" add package.json package-lock.json
+
+  (cd "$repo" && PATH="$bin_dir:$PATH" OSV_LOG="$log" \
+    "$ROOT/git-template/hooks/pre-commit" >/dev/null 2>"$err")
+
+  assert_not_contains "$err" "WARNING"
+}
+
+test_hook_warns_on_floating_version_specifiers() {
+  local work="$TMP_ROOT/floating-specifiers"
+  local bin_dir="$work/bin"
+  local log="$work/osv.log"
+  local repo="$work/repo"
+  local err="$work/err.log"
+  mkdir -p "$repo"
+  write_fake_osv_scanner "$bin_dir" "$log"
+
+  git init -q -b main "$repo"
+  printf '{"dependencies": {"left-pad": "latest", "right-pad": "*"}}\n' >"$repo/package.json"
+  printf '{}\n' >"$repo/package-lock.json"
+  printf 'FROM ubuntu:latest\n' >"$repo/Dockerfile"
+  git -C "$repo" add package.json package-lock.json Dockerfile
+
+  (cd "$repo" && PATH="$bin_dir:$PATH" OSV_LOG="$log" \
+    "$ROOT/git-template/hooks/pre-commit" >/dev/null 2>"$err")
+
+  assert_contains "$err" "package.json"
+  assert_contains "$err" "floating"
+  assert_contains "$err" "Dockerfile"
+  assert_contains "$err" ":latest"
+}
+
 test_build_dist_preserves_existing_git_dirs() {
   local fixture="$TMP_ROOT/build-dist-fixture"
   copy_fixture_repo "$fixture"
@@ -284,6 +344,9 @@ run_test() {
 run_test test_pre_commit_config_scans_each_filename_separately
 run_test test_git_template_hook_uses_osv_v2_lockfile_invocation
 run_test test_git_template_hook_scans_staged_content_not_worktree
+run_test test_hook_warns_on_manifest_without_lockfile
+run_test test_hook_quiet_when_manifest_has_lockfile
+run_test test_hook_warns_on_floating_version_specifiers
 run_test test_build_dist_preserves_existing_git_dirs
 run_test test_publish_creates_missing_repos_and_pushes
 run_test test_publish_updates_existing_repos_without_recreating

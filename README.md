@@ -43,6 +43,10 @@ osv-scanner --version    # v2.x expected; hooks call: osv-scanner scan -L <lockf
 
 Existing repos won't pick it up automatically — but `cd existing-repo && git init` re-runs init and copies the hook in (safe, non-destructive).
 
+The hook also warns — without blocking — when staged files dodge scan coverage:
+- a manifest (`package.json`, `pyproject.toml`, `Cargo.toml`, `Gemfile`, `go.mod`, `composer.json`) staged without its lockfile, which leaves osv-scanner nothing to scan
+- floating version specifiers: `"latest"` / `"*"` in `package.json`/`composer.json`, or a `:latest` base image in a Dockerfile
+
 **Bypass when you need to:**
 ```sh
 SKIP_OSV=1 git commit ...      # skip just the osv hook
