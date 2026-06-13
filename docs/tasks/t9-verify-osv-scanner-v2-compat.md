@@ -4,8 +4,10 @@ started: 2026-06-11
 closed: 2026-06-11
 output: git-template/hooks/pre-commit
 type: task
+id: T9
 deliverable: D2
 created: 2026-06-11
+links: []
 ---
 
 # Verify osv-scanner v2 CLI compatibility
@@ -30,4 +32,4 @@ A verified, documented invocation; updates to the hook/config if needed.
 - `shellcheck scripts/*.sh git-template/hooks/pre-commit tests/run.sh`
 
 ## Dependencies
-None — do this first; [[fix-precommit-config-batching]] and [[hook-scan-staged-lockfiles]] depend on the answer.
+None — do this first; [[t3-fix-precommit-config-batching]] and [[t8-hook-scan-staged-lockfiles]] depend on the answer.

@@ -4,8 +4,10 @@ started: 2026-06-11
 closed: 2026-06-11
 output: scripts/publish.sh
 type: task
+id: T4
 deliverable: D1
 created: 2026-06-11
+links: []
 ---
 
 # Make the publish/rebuild flow re-runnable

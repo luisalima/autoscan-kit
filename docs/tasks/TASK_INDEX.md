@@ -2,17 +2,17 @@
 
 ## D1 — Release blockers
 
-- [x] [Commit the initial history](commit-initial-history.md) — `done`
-- [x] [Fix multi-lockfile batching bug in .pre-commit-config.yaml](fix-precommit-config-batching.md) — `done` → repo-template/.pre-commit-config.yaml
-- [x] [Make the publish/rebuild flow re-runnable](fix-publish-rebuild-flow.md) — `done` → scripts/publish.sh
-- [x] [Rename repo to autoscan-kit](rename-repo-to-autoscan-kit.md) — `done`
+- [x] [T2. Commit the initial history](t2-commit-initial-history.md) — `done`
+- [x] [T3. Fix multi-lockfile batching bug in .pre-commit-config.yaml](t3-fix-precommit-config-batching.md) — `done` → repo-template/.pre-commit-config.yaml
+- [x] [T4. Make the publish/rebuild flow re-runnable](t4-fix-publish-rebuild-flow.md) — `done` → scripts/publish.sh
+- [x] [T5. Rename repo to autoscan-kit](t5-rename-repo-to-autoscan-kit.md) — `done`
 
 ## D2 — Hardening
 
-- [x] [Guard the rm -rf in build-dist.sh (shellcheck SC2115)](fix-sc2115-build-dist.md) — `done`
-- [x] [Rebuild the stale dist/ trees](rebuild-stale-dist.md) — `done`
-- [ ] [Make the pre-commit hook scan staged content, not the working tree](hook-scan-staged-lockfiles.md) — `todo`
-- [x] [Verify osv-scanner v2 CLI compatibility](verify-osv-scanner-v2-compat.md) — `done` → git-template/hooks/pre-commit
+- [x] [T6. Guard the rm -rf in build-dist.sh (shellcheck SC2115)](t6-fix-sc2115-build-dist.md) — `done`
+- [x] [T7. Rebuild the stale dist/ trees](t7-rebuild-stale-dist.md) — `done`
+- [ ] [T8. Make the pre-commit hook scan staged content, not the working tree](t8-hook-scan-staged-lockfiles.md) — `todo`
+- [x] [T9. Verify osv-scanner v2 CLI compatibility](t9-verify-osv-scanner-v2-compat.md) — `done` → git-template/hooks/pre-commit
 
 ## Open questions
 

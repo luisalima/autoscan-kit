@@ -3,8 +3,10 @@ status: done
 started: 2026-06-12
 closed: 2026-06-12
 type: task
+id: T7
 deliverable: D2
 created: 2026-06-11
+links: []
 ---
 
 # Rebuild the stale dist/ trees
@@ -32,4 +34,4 @@ Evidence:
 Fresh `dist/` trees (gitignored — no tracked artifact).
 
 ## Dependencies
-[[fix-precommit-config-batching]], [[fix-sc2115-build-dist]], and ideally [[fix-publish-rebuild-flow]] — rebuild once, after the fixes.
+[[t3-fix-precommit-config-batching]], [[t6-fix-sc2115-build-dist]], and ideally [[t4-fix-publish-rebuild-flow]] — rebuild once, after the fixes.

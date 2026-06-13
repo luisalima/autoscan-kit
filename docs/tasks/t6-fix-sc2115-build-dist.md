@@ -3,8 +3,10 @@ status: done
 started: 2026-06-12
 closed: 2026-06-12
 type: task
+id: T6
 deliverable: D2
 created: 2026-06-11
+links: []
 ---
 
 # Guard the rm -rf in build-dist.sh (shellcheck SC2115)
@@ -24,7 +26,7 @@ Evidence:
 - `shellcheck scripts/*.sh git-template/hooks/pre-commit tests/run.sh` passed on 2026-06-12.
 
 ## Output
-No new tracked artifact; `scripts/build-dist.sh` was already rewritten by [[fix-publish-rebuild-flow]].
+No new tracked artifact; `scripts/build-dist.sh` was already rewritten by [[t4-fix-publish-rebuild-flow]].
 
 ## Dependencies
-None. Coordinate with [[fix-publish-rebuild-flow]] if that task replaces the `rm -rf` entirely.
+None. Coordinate with [[t4-fix-publish-rebuild-flow]] if that task replaces the `rm -rf` entirely.
