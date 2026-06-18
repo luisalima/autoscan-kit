@@ -16,6 +16,8 @@
 - [x] [T9. Verify osv-scanner v2 CLI compatibility](t9-verify-osv-scanner-v2-compat.md) — `done` → git-template/hooks/pre-commit
 - [x] [T10. Add CI that runs tests/run.sh and shellcheck on this repo](t10-add-ci-for-tests-and-shellcheck.md) — `done` → .github/workflows/ci.yml
 - [x] [T11. Mirror the manifest/lockfile checks into audit-repos.sh](t11-audit-repos-manifest-lockfile-checks.md) — `done` → scripts/audit-repos.sh
+- [ ] [T12. Add an opt-in auto-pin (--fix) mode for floating version specifiers](t12-hook-autopin-floating-versions.md) — `todo`
+- [ ] [T13. Spike: an IoC / zero-day supply-chain detection layer](t13-spike-ioc-zeroday-layer.md) — `todo`
 
 ## Open questions
 
