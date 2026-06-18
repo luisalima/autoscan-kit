@@ -14,8 +14,8 @@
 - [x] [T7. Rebuild the stale dist/ trees](t7-rebuild-stale-dist.md) — `done`
 - [x] [T8. Make the pre-commit hook scan staged content, not the working tree](t8-hook-scan-staged-lockfiles.md) — `done` → git-template/hooks/pre-commit
 - [x] [T9. Verify osv-scanner v2 CLI compatibility](t9-verify-osv-scanner-v2-compat.md) — `done` → git-template/hooks/pre-commit
-- [ ] [T10. Add CI that runs tests/run.sh and shellcheck on this repo](t10-add-ci-for-tests-and-shellcheck.md) — `todo`
-- [ ] [T11. Mirror the manifest/lockfile checks into audit-repos.sh](t11-audit-repos-manifest-lockfile-checks.md) — `todo`
+- [x] [T10. Add CI that runs tests/run.sh and shellcheck on this repo](t10-add-ci-for-tests-and-shellcheck.md) — `done` → .github/workflows/ci.yml
+- [x] [T11. Mirror the manifest/lockfile checks into audit-repos.sh](t11-audit-repos-manifest-lockfile-checks.md) — `done` → scripts/audit-repos.sh
 
 ## Open questions
 

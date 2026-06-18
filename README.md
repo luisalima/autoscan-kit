@@ -97,7 +97,10 @@ Catches drift on existing repos that don't have the files yet:
 ```sh
 ./scripts/audit-repos.sh              # your repos
 ./scripts/audit-repos.sh some-org     # an org's repos
+./scripts/audit-repos.sh some-org --deep   # also flag dependency-hygiene gaps
 ```
+
+Default mode checks each repo for `dependabot.yml` and the OSV-Scanner workflow. `--deep` additionally mirrors the pre-commit hook's checks across the repo — flagging a manifest committed without its lockfile, and floating version specifiers (`"latest"`/`"*"` in `package.json`/`composer.json`, a `:latest` Docker base image). It's opt-in because it fetches each repo's tree plus the content of every manifest it finds.
 
 Throw it in a weekly cron / scheduled GitHub Action and pipe the output to wherever you read things.
 

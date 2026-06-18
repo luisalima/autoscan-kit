@@ -335,6 +335,109 @@ test_publish_updates_existing_repos_without_recreating() {
   assert_contains "$log" "api api -X PATCH repos/acme/repo-template -f is_template=true"
 }
 
+write_fake_gh_for_audit() {
+  local bin_dir="$1"
+  mkdir -p "$bin_dir"
+  cat >"$bin_dir/gh" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+root="$GH_FIXROOT"
+mangle() { printf '%s' "${1//\//-}"; }
+
+if [[ "${1:-}" == "repo" && "${2:-}" == "list" ]]; then
+  cat "$root/repolist.tsv"
+  exit 0
+fi
+
+if [[ "${1:-}" == "api" ]]; then
+  ep="${2:-}"
+  ep="${ep%%\?*}"   # drop any query string (e.g. ?recursive=1)
+  case "$ep" in
+    repos/*/git/trees/*)
+      repo="$(sed -E 's#^repos/(.+)/git/trees/.*#\1#' <<<"$ep")"
+      cat "$root/$(mangle "$repo")/tree.txt"
+      exit 0
+      ;;
+    repos/*/contents/*)
+      repo="$(sed -E 's#^repos/(.+)/contents/.*#\1#' <<<"$ep")"
+      path="$(sed -E 's#^repos/.+/contents/##' <<<"$ep")"
+      f="$root/$(mangle "$repo")/contents/$path"
+      [[ -f "$f" ]] && { cat "$f"; exit 0; } || exit 1
+      ;;
+  esac
+fi
+
+echo "unexpected gh invocation: $*" >&2
+exit 2
+SH
+  chmod +x "$bin_dir/gh"
+}
+
+seed_audit_fixture() {
+  # One repo, org/app on branch main, exercising every rule:
+  #   - frontend/package.json + lockfile, with a "latest" specifier
+  #   - service/go.mod with NO go.sum (missing lockfile)
+  #   - Dockerfile pinned to :latest
+  #   - dependabot.yml present, osv-scanner workflow absent
+  local root="$1"
+  local repo_dir="$root/org-app"
+  mkdir -p "$repo_dir/contents/frontend" "$repo_dir/contents/service" \
+           "$repo_dir/contents/.github"
+  printf 'org/app\tmain\n' >"$root/repolist.tsv"
+  cat >"$repo_dir/tree.txt" <<'EOF'
+.github/dependabot.yml
+Dockerfile
+frontend/package.json
+frontend/package-lock.json
+service/go.mod
+EOF
+  printf '{"dependencies": {"react": "latest"}}\n' >"$repo_dir/contents/frontend/package.json"
+  printf '{}\n' >"$repo_dir/contents/frontend/package-lock.json"
+  printf 'module app\n' >"$repo_dir/contents/service/go.mod"
+  printf 'FROM node:latest\n' >"$repo_dir/contents/Dockerfile"
+  printf 'version: 2\n' >"$repo_dir/contents/.github/dependabot.yml"
+}
+
+test_audit_default_mode_skips_deep_checks() {
+  local work="$TMP_ROOT/audit-default"
+  local bin_dir="$work/bin"
+  local fix="$work/fix"
+  local out="$work/out.log"
+  mkdir -p "$fix"
+  write_fake_gh_for_audit "$bin_dir"
+  seed_audit_fixture "$fix"
+
+  PATH="$bin_dir:$PATH" GH_FIXROOT="$fix" "$ROOT/scripts/audit-repos.sh" org >"$out"
+
+  assert_contains "$out" "ok      .github/dependabot.yml"
+  assert_contains "$out" "MISSING .github/workflows/osv-scanner.yml"
+  assert_not_contains "$out" "WARN"
+}
+
+test_audit_deep_flags_missing_lockfile_and_floating() {
+  local work="$TMP_ROOT/audit-deep"
+  local bin_dir="$work/bin"
+  local fix="$work/fix"
+  local out="$work/out.log"
+  mkdir -p "$fix"
+  write_fake_gh_for_audit "$bin_dir"
+  seed_audit_fixture "$fix"
+
+  PATH="$bin_dir:$PATH" GH_FIXROOT="$fix" "$ROOT/scripts/audit-repos.sh" org --deep >"$out"
+
+  # go.mod with no go.sum is flagged
+  assert_contains "$out" "service/go.mod"
+  assert_contains "$out" "no lockfile"
+  # floating "latest" in package.json is flagged
+  assert_contains "$out" "frontend/package.json"
+  assert_contains "$out" "floating"
+  # :latest base image is flagged
+  assert_contains "$out" "Dockerfile"
+  assert_contains "$out" ":latest"
+  # a manifest WITH its lockfile is not flagged as missing
+  assert_not_contains "$out" "frontend/package.json — no lockfile"
+}
+
 run_test() {
   local name="$1"
   echo "==> $name"
@@ -350,5 +453,7 @@ run_test test_hook_warns_on_floating_version_specifiers
 run_test test_build_dist_preserves_existing_git_dirs
 run_test test_publish_creates_missing_repos_and_pushes
 run_test test_publish_updates_existing_repos_without_recreating
+run_test test_audit_default_mode_skips_deep_checks
+run_test test_audit_deep_flags_missing_lockfile_and_floating
 
 echo "All tests passed."
