@@ -76,21 +76,25 @@ test_git_template_hook_uses_osv_v2_lockfile_invocation() {
   local work="$TMP_ROOT/git-template-hook"
   local bin_dir="$work/bin"
   local log="$work/osv.log"
-  mkdir -p "$bin_dir"
-  write_fake_osv_scanner "$bin_dir" "$log"
+  local repo="$work/repo"
+  mkdir -p "$bin_dir" "$repo"
 
-  cat >"$bin_dir/git" <<'SH'
+  # Fake osv-scanner that records the invocation form, with the scanned
+  # path reduced to its basename (the hook scans a temp copy).
+  cat >"$bin_dir/osv-scanner" <<'SH'
 #!/usr/bin/env bash
-if [[ "$*" == "diff --cached --name-only --diff-filter=ACMR" ]]; then
-  printf '%s\n' package-lock.json requirements.txt README.md
-  exit 0
-fi
-echo "unexpected git invocation: $*" >&2
-exit 2
+printf '<%s><%s><%s>\n' "$1" "$2" "$(basename "${3:-}")" >>"$OSV_LOG"
 SH
-  chmod +x "$bin_dir/git"
+  chmod +x "$bin_dir/osv-scanner"
+  : >"$log"
 
-  PATH="$bin_dir:$PATH" OSV_LOG="$log" "$ROOT/git-template/hooks/pre-commit"
+  git init -q -b main "$repo"
+  printf '{}\n' >"$repo/package-lock.json"
+  printf 'requests==2.32.0\n' >"$repo/requirements.txt"
+  printf 'not a lockfile\n' >"$repo/README.md"
+  git -C "$repo" add package-lock.json requirements.txt README.md
+
+  (cd "$repo" && PATH="$bin_dir:$PATH" OSV_LOG="$log" "$ROOT/git-template/hooks/pre-commit" >/dev/null)
 
   local expected="$work/expected.log"
   cat >"$expected" <<'EOF'
@@ -98,6 +102,93 @@ SH
 <scan><-L><requirements.txt>
 EOF
   diff -u "$expected" "$log"
+}
+
+test_git_template_hook_scans_staged_content_not_worktree() {
+  local work="$TMP_ROOT/staged-content"
+  local bin_dir="$work/bin"
+  local log="$work/osv.log"
+  local repo="$work/repo"
+  mkdir -p "$bin_dir" "$repo"
+
+  # Fake osv-scanner that records the basename and CONTENT of the scanned file.
+  cat >"$bin_dir/osv-scanner" <<'SH'
+#!/usr/bin/env bash
+# expects: scan -L <lockfile>
+printf '%s=%s\n' "$(basename "$3")" "$(cat "$3")" >>"$OSV_LOG"
+SH
+  chmod +x "$bin_dir/osv-scanner"
+  : >"$log"
+
+  git init -q -b main "$repo"
+  printf 'STAGED-LOCKFILE-CONTENT\n' >"$repo/package-lock.json"
+  git -C "$repo" add package-lock.json
+  printf 'WORKTREE-ONLY-CONTENT\n' >"$repo/package-lock.json"
+
+  (cd "$repo" && PATH="$bin_dir:$PATH" OSV_LOG="$log" "$ROOT/git-template/hooks/pre-commit" >/dev/null)
+
+  assert_contains "$log" "package-lock.json=STAGED-LOCKFILE-CONTENT"
+  assert_not_contains "$log" "WORKTREE-ONLY-CONTENT"
+}
+
+test_hook_warns_on_manifest_without_lockfile() {
+  local work="$TMP_ROOT/manifest-no-lockfile"
+  local repo="$work/repo"
+  local err="$work/err.log"
+  mkdir -p "$repo"
+
+  git init -q -b main "$repo"
+  printf '{"dependencies": {"left-pad": "1.3.0"}}\n' >"$repo/package.json"
+  git -C "$repo" add package.json
+
+  (cd "$repo" && "$ROOT/git-template/hooks/pre-commit" >/dev/null 2>"$err")
+
+  assert_contains "$err" "package.json"
+  assert_contains "$err" "lockfile"
+}
+
+test_hook_quiet_when_manifest_has_lockfile() {
+  local work="$TMP_ROOT/manifest-with-lockfile"
+  local bin_dir="$work/bin"
+  local log="$work/osv.log"
+  local repo="$work/repo"
+  local err="$work/err.log"
+  mkdir -p "$repo"
+  write_fake_osv_scanner "$bin_dir" "$log"
+
+  git init -q -b main "$repo"
+  printf '{"dependencies": {"left-pad": "1.3.0"}}\n' >"$repo/package.json"
+  printf '{}\n' >"$repo/package-lock.json"
+  git -C "$repo" add package.json package-lock.json
+
+  (cd "$repo" && PATH="$bin_dir:$PATH" OSV_LOG="$log" \
+    "$ROOT/git-template/hooks/pre-commit" >/dev/null 2>"$err")
+
+  assert_not_contains "$err" "WARNING"
+}
+
+test_hook_warns_on_floating_version_specifiers() {
+  local work="$TMP_ROOT/floating-specifiers"
+  local bin_dir="$work/bin"
+  local log="$work/osv.log"
+  local repo="$work/repo"
+  local err="$work/err.log"
+  mkdir -p "$repo"
+  write_fake_osv_scanner "$bin_dir" "$log"
+
+  git init -q -b main "$repo"
+  printf '{"dependencies": {"left-pad": "latest", "right-pad": "*"}}\n' >"$repo/package.json"
+  printf '{}\n' >"$repo/package-lock.json"
+  printf 'FROM ubuntu:latest\n' >"$repo/Dockerfile"
+  git -C "$repo" add package.json package-lock.json Dockerfile
+
+  (cd "$repo" && PATH="$bin_dir:$PATH" OSV_LOG="$log" \
+    "$ROOT/git-template/hooks/pre-commit" >/dev/null 2>"$err")
+
+  assert_contains "$err" "package.json"
+  assert_contains "$err" "floating"
+  assert_contains "$err" "Dockerfile"
+  assert_contains "$err" ":latest"
 }
 
 test_build_dist_preserves_existing_git_dirs() {
@@ -252,6 +343,10 @@ run_test() {
 
 run_test test_pre_commit_config_scans_each_filename_separately
 run_test test_git_template_hook_uses_osv_v2_lockfile_invocation
+run_test test_git_template_hook_scans_staged_content_not_worktree
+run_test test_hook_warns_on_manifest_without_lockfile
+run_test test_hook_quiet_when_manifest_has_lockfile
+run_test test_hook_warns_on_floating_version_specifiers
 run_test test_build_dist_preserves_existing_git_dirs
 run_test test_publish_creates_missing_repos_and_pushes
 run_test test_publish_updates_existing_repos_without_recreating

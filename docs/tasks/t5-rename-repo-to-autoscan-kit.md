@@ -1,9 +1,11 @@
 ---
 status: done
 type: task
+id: T5
 deliverable: D1
 created: 2026-06-11
 closed: 2026-06-11
+links: []
 ---
 
 # Rename repo to autoscan-kit
@@ -20,7 +22,7 @@ closed: 2026-06-11
   - If a GitHub repo was already created under the old name, rename it in repo Settings (GitHub redirects the old URL).
 
 ## Output
-Renamed references in `README.md`, `scripts/build-dist.sh`, `scripts/publish.sh`. Stale `dist/` cleanup is covered by [[rebuild-stale-dist]].
+Renamed references in `README.md`, `scripts/build-dist.sh`, `scripts/publish.sh`. Stale `dist/` cleanup is covered by [[t7-rebuild-stale-dist]].
 
 ## Dependencies
 None.

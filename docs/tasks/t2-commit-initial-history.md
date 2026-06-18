@@ -2,8 +2,10 @@
 status: done
 closed: 2026-06-11
 type: task
+id: T2
 deliverable: D1
 created: 2026-06-11
+links: []
 ---
 
 # Commit the initial history
@@ -13,7 +15,7 @@ The repo has zero commits — everything is staged on `main` but nothing exists 
 
 ## What we need to extract / do
 - Make the initial commit of the staged files (`.gitignore`, `README.md`, `git-template/`, `repo-template/`, `scripts/`).
-- Decide whether to land the known bug fixes ([[fix-precommit-config-batching]], [[fix-publish-rebuild-flow]], [[fix-sc2115-build-dist]]) first or as follow-up commits — either is fine, but the publish flow snapshots this repo's content into dist/, so fixing before first publish avoids shipping known bugs downstream.
+- Decide whether to land the known bug fixes ([[t3-fix-precommit-config-batching]], [[t4-fix-publish-rebuild-flow]], [[t6-fix-sc2115-build-dist]]) first or as follow-up commits — either is fine, but the publish flow snapshots this repo's content into dist/, so fixing before first publish avoids shipping known bugs downstream.
 
 ## Output
 Initial commit(s) on `main`.

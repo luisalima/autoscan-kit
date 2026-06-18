@@ -4,8 +4,10 @@ started: 2026-06-11
 closed: 2026-06-11
 output: repo-template/.pre-commit-config.yaml
 type: task
+id: T3
 deliverable: D1
 created: 2026-06-11
+links: []
 ---
 
 # Fix multi-lockfile batching bug in .pre-commit-config.yaml
@@ -26,4 +28,4 @@ Fixed `repo-template/.pre-commit-config.yaml`.
 - `shellcheck scripts/*.sh git-template/hooks/pre-commit tests/run.sh`
 
 ## Dependencies
-[[verify-osv-scanner-v2-compat]] — the correct entry syntax depends on which osv-scanner CLI version we target.
+[[t9-verify-osv-scanner-v2-compat]] — the correct entry syntax depends on which osv-scanner CLI version we target.
